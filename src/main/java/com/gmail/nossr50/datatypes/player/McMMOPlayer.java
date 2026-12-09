@@ -73,7 +73,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.plugin.Plugin;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -1336,7 +1335,7 @@ public class McMMOPlayer implements Identified {
      * @return this players identity
      */
     @Override
-    public @NonNull Identity identity() {
+    public @NotNull Identity identity() {
         return identity;
     }
 
