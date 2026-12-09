@@ -553,6 +553,29 @@ public class MaterialMapStore {
         intendedToolPickAxe.add("green_concrete_double_slab");
         intendedToolPickAxe.add("red_concrete_double_slab");
         intendedToolPickAxe.add("black_concrete_double_slab");
+
+        //26.4 Deep Freeze (ice caves)
+        intendedToolPickAxe.add("brittle_ice");
+        intendedToolPickAxe.add("icicle");
+        intendedToolPickAxe.add("ice_crystal");
+        intendedToolPickAxe.add("packed_ice_bricks");
+        intendedToolPickAxe.add("packed_ice_brick_stairs");
+        intendedToolPickAxe.add("packed_ice_brick_slab");
+        intendedToolPickAxe.add("packed_ice_brick_wall");
+        intendedToolPickAxe.add("chiseled_packed_ice");
+        intendedToolPickAxe.add("calcite_pillar");
+        intendedToolPickAxe.add("calcite_stairs");
+        intendedToolPickAxe.add("calcite_slab");
+        intendedToolPickAxe.add("calcite_wall");
+        intendedToolPickAxe.add("polished_calcite");
+        intendedToolPickAxe.add("polished_calcite_stairs");
+        intendedToolPickAxe.add("polished_calcite_slab");
+        intendedToolPickAxe.add("polished_calcite_wall");
+        intendedToolPickAxe.add("polished_calcite_bricks");
+        intendedToolPickAxe.add("polished_calcite_brick_stairs");
+        intendedToolPickAxe.add("polished_calcite_brick_slab");
+        intendedToolPickAxe.add("polished_calcite_brick_wall");
+        intendedToolPickAxe.add("chiseled_soulshale");
     }
 
     private void fillArmors() {

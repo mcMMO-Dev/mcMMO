@@ -601,6 +601,8 @@ Bonus_Drops:
         Medium_Amethyst_Bud: true
         Large_Amethyst_Bud: true
         Amethyst_Cluster: true
+        Icicle: true
+        Ice_Crystal: true
         Amethyst_Shard: true
         Deepslate: true
         Cobbled_Deepslate: true

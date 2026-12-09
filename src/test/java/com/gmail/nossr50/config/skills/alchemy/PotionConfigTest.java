@@ -2,14 +2,26 @@ package com.gmail.nossr50.config.skills.alchemy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gmail.nossr50.util.PotionUtil;
+import com.gmail.nossr50.util.platform.MinecraftGameVersion;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class PotionConfigTest {
@@ -258,6 +270,249 @@ class PotionConfigTest {
 
             // Then
             assertThat(patched).isFalse();
+        }
+    }
+
+    /**
+     * The default potions.yml carries recipes for every supported Minecraft version at once, so
+     * the loader has to tell "this server is too old for it" apart from a broken entry.
+     */
+    @Nested
+    class NewerVersionGating {
+
+        static Stream<Arguments> ingredientCases() {
+            return Stream.of(
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(1, 20, 5), true),
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(1, 21, 11), true),
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("ice_ball", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(26, 4, 0), false),
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(26, 4, 1), false),
+                    Arguments.of("ICE_BALL", new MinecraftGameVersion(27, 1, 0), false),
+                    Arguments.of("BREEZE_ROD", new MinecraftGameVersion(1, 20, 6), true),
+                    Arguments.of("BREEZE_ROD", new MinecraftGameVersion(1, 21, 0), false),
+                    Arguments.of("STONE", new MinecraftGameVersion(1, 20, 5), true),
+                    Arguments.of("STONE", new MinecraftGameVersion(26, 4, 0), false),
+                    Arguments.of("SUGAR", new MinecraftGameVersion(1, 20, 5), false),
+                    Arguments.of("REDSTONE", new MinecraftGameVersion(26, 3, 0), false));
+        }
+
+        @ParameterizedTest
+        @MethodSource("ingredientCases")
+        void ingredientShouldCountAsNewerOnlyBelowTheVersionThatAddedIt(final String ingredient,
+                final MinecraftGameVersion gameVersion, final boolean expected) {
+            // Given - an ingredient name from potions.yml and a running game version
+            // When - the loader asks whether the ingredient is from a newer version
+            final boolean fromNewerVersion =
+                    PotionConfig.isIngredientFromNewerVersion(ingredient, gameVersion);
+
+            // Then - only ingredients the running version lacks are reported
+            assertThat(fromNewerVersion).isEqualTo(expected);
+        }
+
+        static Stream<Arguments> potionTypeCases() {
+            return Stream.of(
+                    Arguments.of("FREEZING", new MinecraftGameVersion(1, 20, 5), true),
+                    Arguments.of("FREEZING", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("freezing", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("LONG_FREEZING", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("STRONG_FREEZING", new MinecraftGameVersion(26, 3, 0), true),
+                    Arguments.of("FREEZING", new MinecraftGameVersion(26, 4, 0), false),
+                    Arguments.of("LONG_FREEZING", new MinecraftGameVersion(26, 4, 0), false),
+                    Arguments.of("FREEZING", new MinecraftGameVersion(27, 1, 0), false),
+                    Arguments.of("SLOW_FALLING", new MinecraftGameVersion(1, 20, 5), false),
+                    Arguments.of("UNCRAFTABLE", new MinecraftGameVersion(1, 20, 5), false),
+                    // A typo has to stay an error on every version, never a quiet skip
+                    Arguments.of("FREEZIN", new MinecraftGameVersion(1, 20, 5), false));
+        }
+
+        @ParameterizedTest
+        @MethodSource("potionTypeCases")
+        void potionTypeShouldCountAsNewerOnlyBelowTheVersionThatAddedIt(final String potionType,
+                final MinecraftGameVersion gameVersion, final boolean expected) {
+            // Given - a potion type from potions.yml and a running game version
+            // When - the loader asks whether the potion type is from a newer version
+            final boolean fromNewerVersion =
+                    PotionConfig.isPotionTypeFromNewerVersion(potionType, gameVersion);
+
+            // Then - only potion types the running version lacks are reported
+            assertThat(fromNewerVersion).isEqualTo(expected);
+        }
+    }
+
+    /**
+     * Checks the potions.yml that ships in the jar. The test API is the oldest supported
+     * Minecraft version, so anything it cannot resolve must be something the loader skips there.
+     */
+    @Nested
+    class DefaultPotionsFile {
+
+        private static final MinecraftGameVersion OLDEST_SUPPORTED_VERSION =
+                new MinecraftGameVersion(1, 20, 5);
+
+        private YamlConfiguration loadDefaultPotions() throws IOException {
+            try (InputStream stream = PotionConfigTest.class.getClassLoader()
+                    .getResourceAsStream("potions.yml")) {
+                assertThat(stream).as("potions.yml should be on the classpath").isNotNull();
+                try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                    return YamlConfiguration.loadConfiguration(reader);
+                }
+            }
+        }
+
+        @Test
+        void everyChildShouldPointAtADefinedPotion() throws IOException {
+            // Given - the default potions.yml
+            final ConfigurationSection potions =
+                    loadDefaultPotions().getConfigurationSection("Potions");
+
+            // When - every recipe result is looked up
+            for (final String potionName : potions.getKeys(false)) {
+                final ConfigurationSection children =
+                        potions.getConfigurationSection(potionName + ".Children");
+                if (children == null) {
+                    continue;
+                }
+
+                for (final String ingredient : children.getKeys(false)) {
+                    // Then - the result is itself a potion in the file
+                    assertThat(potions.contains(children.getString(ingredient)))
+                            .as("%s + %s should brew into a defined potion", potionName,
+                                    ingredient)
+                            .isTrue();
+                }
+            }
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "POTION_OF_AWKWARD, ICE_BALL, POTION_OF_FREEZING",
+                "SPLASH_POTION_OF_AWKWARD, ICE_BALL, SPLASH_POTION_OF_FREEZING",
+                "LINGERING_POTION_OF_AWKWARD, ICE_BALL, LINGERING_POTION_OF_FREEZING",
+                "POTION_OF_FREEZING, REDSTONE, POTION_OF_FREEZING_EXTENDED",
+                "POTION_OF_FREEZING, GUNPOWDER, SPLASH_POTION_OF_FREEZING",
+                "POTION_OF_FREEZING_EXTENDED, GUNPOWDER, SPLASH_POTION_OF_FREEZING_EXTENDED",
+                "SPLASH_POTION_OF_FREEZING, REDSTONE, SPLASH_POTION_OF_FREEZING_EXTENDED",
+                "SPLASH_POTION_OF_FREEZING, DRAGON_BREATH, LINGERING_POTION_OF_FREEZING",
+                "SPLASH_POTION_OF_FREEZING_EXTENDED, DRAGON_BREATH,"
+                        + " LINGERING_POTION_OF_FREEZING_EXTENDED",
+                "LINGERING_POTION_OF_FREEZING, REDSTONE, LINGERING_POTION_OF_FREEZING_EXTENDED"
+        })
+        void freezingPotionsShouldFollowTheVanillaBrewingChain(final String parent,
+                final String ingredient, final String child) throws IOException {
+            // Given - the default potions.yml
+            final YamlConfiguration config = loadDefaultPotions();
+
+            // When - the recipe is looked up
+            final String result = config.getString("Potions." + parent + ".Children." + ingredient);
+
+            // Then - it brews the same potion vanilla does
+            assertThat(result).isEqualTo(child);
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "POTION_OF_FREEZING, POTION, false",
+                "POTION_OF_FREEZING_EXTENDED, POTION, true",
+                "SPLASH_POTION_OF_FREEZING, SPLASH_POTION, false",
+                "SPLASH_POTION_OF_FREEZING_EXTENDED, SPLASH_POTION, true",
+                "LINGERING_POTION_OF_FREEZING, LINGERING_POTION, false",
+                "LINGERING_POTION_OF_FREEZING_EXTENDED, LINGERING_POTION, true"
+        })
+        void freezingPotionsShouldUseTheVanillaPotionTypeWithoutCustomEffects(
+                final String potionName, final String material, final boolean extended)
+                throws IOException {
+            /*
+             * A potion brewed by vanilla and one brewed by mcMMO only stack, and only keep
+             * brewing, when both are the plain FREEZING potion type. Custom effects, lore or a
+             * custom name would make them two different items.
+             */
+
+            // Given - the default potions.yml
+            final ConfigurationSection potion = loadDefaultPotions()
+                    .getConfigurationSection("Potions." + potionName);
+
+            // When - the entry is read
+            // Then - it is the vanilla potion type in the right bottle and nothing else
+            assertThat(potion).isNotNull();
+            assertThat(potion.getString("Material")).isEqualTo(material);
+            assertThat(potion.getString("PotionData.PotionType")).isEqualTo("FREEZING");
+            assertThat(potion.getBoolean("PotionData.Extended", false)).isEqualTo(extended);
+            assertThat(potion.getBoolean("PotionData.Upgraded", false)).isFalse();
+            assertThat(potion.contains("Effects")).isFalse();
+            assertThat(potion.contains("Lore")).isFalse();
+            assertThat(potion.contains("Name")).isFalse();
+        }
+
+        @Test
+        void iceBallShouldBeATierOneIngredient() throws IOException {
+            // Given - the default potions.yml
+            final YamlConfiguration config = loadDefaultPotions();
+
+            // When - the first Concoctions tier is read
+            final List<String> tierOne = config.getStringList("Concoctions.Tier_One_Ingredients");
+
+            // Then - Ice Balls are usable from the first Alchemy rank, like vanilla ingredients
+            assertThat(tierOne).contains("ICE_BALL");
+        }
+
+        @Test
+        void onlyIngredientsKnownToBeNewerShouldBeMissingOnTheOldestSupportedVersion()
+                throws IOException {
+            // Given - the default potions.yml and the oldest supported Minecraft version
+            final ConfigurationSection potions =
+                    loadDefaultPotions().getConfigurationSection("Potions");
+
+            // When - every recipe ingredient is resolved as the loader resolves it
+            for (final String potionName : potions.getKeys(false)) {
+                final ConfigurationSection children =
+                        potions.getConfigurationSection(potionName + ".Children");
+                if (children == null) {
+                    continue;
+                }
+
+                for (final String ingredient : children.getKeys(false)) {
+                    final boolean loadable = Material.getMaterial(ingredient) != null;
+                    final boolean skipped = PotionConfig.isIngredientFromNewerVersion(ingredient,
+                            OLDEST_SUPPORTED_VERSION);
+
+                    // Then - it exists, or the loader leaves it out without logging an error
+                    assertThat(loadable || skipped)
+                            .as("%s under %s should load or be skipped on old versions",
+                                    ingredient, potionName)
+                            .isTrue();
+                }
+            }
+        }
+
+        @Test
+        void onlyPotionTypesKnownToBeNewerShouldBeMissingOnTheOldestSupportedVersion()
+                throws IOException {
+            // Given - the default potions.yml and the oldest supported Minecraft version
+            final ConfigurationSection potions =
+                    loadDefaultPotions().getConfigurationSection("Potions");
+
+            // When - every potion type is resolved as the loader resolves it
+            for (final String potionName : potions.getKeys(false)) {
+                final ConfigurationSection potionData =
+                        potions.getConfigurationSection(potionName + ".PotionData");
+                assertThat(potionData).as("%s should have PotionData", potionName).isNotNull();
+
+                final String potionType = potionData.getString("PotionType");
+                assertThat(potionType).as("%s should have a PotionType", potionName).isNotNull();
+
+                final boolean loadable = PotionUtil.matchPotionType(potionType,
+                        potionData.getBoolean("Upgraded", false),
+                        potionData.getBoolean("Extended", false)) != null;
+                final boolean skipped = PotionConfig.isPotionTypeFromNewerVersion(potionType,
+                        OLDEST_SUPPORTED_VERSION);
+
+                // Then - it exists, or the loader skips the potion without logging an error
+                assertThat(loadable || skipped)
+                        .as("%s (%s) should load or be skipped on old versions", potionName,
+                                potionType)
+                        .isTrue();
+            }
         }
     }
 }

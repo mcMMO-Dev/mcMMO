@@ -6,8 +6,67 @@ import java.lang.reflect.Field;
 import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MaterialMapStoreTest {
+
+    @Nested
+    class PickaxeTargets {
+        /**
+         * Super Breaker only speeds through blocks registered as pickaxe targets, and these are
+         * newer than the compile API, so nothing but their key strings can register them.
+         */
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "brittle_ice",
+                "icicle",
+                "ice_crystal",
+                "packed_ice_bricks",
+                "packed_ice_brick_stairs",
+                "packed_ice_brick_slab",
+                "packed_ice_brick_wall",
+                "chiseled_packed_ice",
+                "calcite_pillar",
+                "calcite_stairs",
+                "calcite_slab",
+                "calcite_wall",
+                "polished_calcite",
+                "polished_calcite_stairs",
+                "polished_calcite_slab",
+                "polished_calcite_wall",
+                "polished_calcite_bricks",
+                "polished_calcite_brick_stairs",
+                "polished_calcite_brick_slab",
+                "polished_calcite_brick_wall",
+                "chiseled_soulshale"
+        })
+        void deepFreezeBlocksShouldBePickaxeTargets(final String blockKey) {
+            // Given - a fully populated material map store
+            final MaterialMapStore store = new MaterialMapStore();
+
+            // When - a block added in Minecraft 26.4 is looked up
+            // Then - it is a pickaxe target
+            assertThat(store.isIntendedToolPickaxe(blockKey)).isTrue();
+        }
+
+        /** Snow bricks need a shovel, so they must stay out of the pickaxe register. */
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "snow_bricks",
+                "snow_brick_stairs",
+                "snow_brick_slab",
+                "snow_brick_wall"
+        })
+        void snowBricksShouldNotBePickaxeTargets(final String blockKey) {
+            // Given - a fully populated material map store
+            final MaterialMapStore store = new MaterialMapStore();
+
+            // When - a snow brick block is looked up
+            // Then - it is not a pickaxe target
+            assertThat(store.isIntendedToolPickaxe(blockKey)).isFalse();
+        }
+    }
 
     @Nested
     class TreeFellerRegisters {

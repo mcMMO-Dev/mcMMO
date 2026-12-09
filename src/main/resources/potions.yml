@@ -24,6 +24,7 @@ Concoctions:
         - SLIME_BLOCK
         - COBWEB
         - TURTLE_HELMET
+        - ICE_BALL
     Tier_Two_Ingredients:
         - CARROT
         - SLIME_BALL
@@ -146,6 +147,7 @@ Potions:
             STONE: POTION_OF_INFESTATION
             SLIME_BLOCK: POTION_OF_OOZING
             COBWEB: POTION_OF_WEAVING
+            ICE_BALL: POTION_OF_FREEZING
     POTION_OF_NIGHT_VISION:
         Material: POTION
         PotionData:
@@ -432,6 +434,20 @@ Potions:
             Extended: true
         Children:
             GUNPOWDER: SPLASH_POTION_OF_SLOW_FALLING_EXTENDED
+    POTION_OF_FREEZING:
+        Material: POTION
+        PotionData:
+            PotionType: FREEZING
+        Children:
+            GUNPOWDER: SPLASH_POTION_OF_FREEZING
+            REDSTONE: POTION_OF_FREEZING_EXTENDED
+    POTION_OF_FREEZING_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: FREEZING
+            Extended: true
+        Children:
+            GUNPOWDER: SPLASH_POTION_OF_FREEZING_EXTENDED
     POTION_OF_ABSORPTION:
         Name: Potion of Absorption
         Material: POTION
@@ -755,6 +771,7 @@ Potions:
             SPIDER_EYE: SPLASH_POTION_OF_POISON
             INK_SAC: SPLASH_POTION_OF_BLINDNESS
             PUFFERFISH: SPLASH_POTION_OF_WATER_BREATHING
+            ICE_BALL: SPLASH_POTION_OF_FREEZING
     SPLASH_POTION_OF_NIGHT_VISION:
         Material: SPLASH_POTION
         PotionData:
@@ -1041,6 +1058,20 @@ Potions:
             Extended: true
         Children:
             DRAGON_BREATH: LINGERING_POTION_OF_SLOW_FALLING_EXTENDED
+    SPLASH_POTION_OF_FREEZING:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: FREEZING
+        Children:
+            REDSTONE: SPLASH_POTION_OF_FREEZING_EXTENDED
+            DRAGON_BREATH: LINGERING_POTION_OF_FREEZING
+    SPLASH_POTION_OF_FREEZING_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: FREEZING
+            Extended: true
+        Children:
+            DRAGON_BREATH: LINGERING_POTION_OF_FREEZING_EXTENDED
     SPLASH_POTION_OF_ABSORPTION:
         Name: Splash Potion of Absorption
         Material: SPLASH_POTION
@@ -1356,6 +1387,7 @@ Potions:
             ROTTEN_FLESH: LINGERING_POTION_OF_HUNGER
             MAGMA_CREAM: LINGERING_POTION_OF_FIRE_RESISTANCE
             PUFFERFISH: LINGERING_POTION_OF_WATER_BREATHING
+            ICE_BALL: LINGERING_POTION_OF_FREEZING
     LINGERING_POTION_OF_NIGHT_VISION:
         Material: LINGERING_POTION
         PotionData:
@@ -1588,6 +1620,17 @@ Potions:
         Material: LINGERING_POTION
         PotionData:
             PotionType: SLOW_FALLING
+            Extended: true
+    LINGERING_POTION_OF_FREEZING:
+        Material: LINGERING_POTION
+        PotionData:
+            PotionType: FREEZING
+        Children:
+            REDSTONE: LINGERING_POTION_OF_FREEZING_EXTENDED
+    LINGERING_POTION_OF_FREEZING_EXTENDED:
+        Material: LINGERING_POTION
+        PotionData:
+            PotionType: FREEZING
             Extended: true
     LINGERING_POTION_OF_ABSORPTION:
         Name: Lingering Potion of Absorption
@@ -1867,7 +1910,7 @@ Potions:
             PotionType: UNCRAFTABLE
         Effects: [ "WIND_CHARGED 0 3600" ]
         Children:
-            DRAGON_BREATH: LINGERING_POTION_OF_WIND_CHARGING
+            DRAGON_BREATH: LINGERING_POTION_WIND_CHARGING
     LINGERING_POTION_WIND_CHARGING:
         Name: Lingering Potion of Wind Charging
         Material: LINGERING_POTION

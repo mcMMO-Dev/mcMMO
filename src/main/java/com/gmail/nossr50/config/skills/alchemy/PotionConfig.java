@@ -9,11 +9,15 @@ import com.gmail.nossr50.datatypes.database.UpgradeType;
 import com.gmail.nossr50.datatypes.skills.alchemy.AlchemyPotion;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.util.ItemUtils;
+import com.gmail.nossr50.util.LogUtils;
+import com.gmail.nossr50.util.PotionUtil;
+import com.gmail.nossr50.util.platform.MinecraftGameVersion;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -43,6 +47,8 @@ public class PotionConfig extends LegacyConfigLoader {
     private static final String SLIME_BLOCK_STR = "SLIME_BLOCK";
     private static final String COBWEB_STR = "COBWEB";
     private static final String STONE_STR = "STONE";
+    private static final String ICE_BALL_STR = "ICE_BALL";
+    private static final String FREEZING_POTION_TYPE_STR = "FREEZING";
 
     // The four Tricky Trials splash potion YAML keys shipped with incorrect duration 2500 ticks;
     // the correct value is 3600 (matching the base potion duration).
@@ -81,6 +87,8 @@ public class PotionConfig extends LegacyConfigLoader {
     private final AlchemyPotionConfigResult ERROR_POTION_RESULT = new AlchemyPotionConfigResult(
             null,
             AlchemyPotionConfigResultType.ERROR);
+    private final AlchemyPotionConfigResult INCOMPATIBLE_POTION_RESULT =
+            new AlchemyPotionConfigResult(null, AlchemyPotionConfigResultType.INCOMPATIBLE);
 
     record AlchemyPotionConfigResult(AlchemyPotion alchemyPotion,
                                      AlchemyPotionConfigResultType resultType) {
@@ -383,6 +391,12 @@ public class PotionConfig extends LegacyConfigLoader {
                 return ERROR_POTION_RESULT;
             }
 
+            if (isPotionTypeFromNewerVersion(potionTypeStr, mcMMO.getMinecraftGameVersion())) {
+                LogUtils.debug(mcMMO.p.getLogger(), "Skipping potion " + key + " because potion"
+                        + " type " + potionTypeStr + " does not exist in this Minecraft version");
+                return INCOMPATIBLE_POTION_RESULT;
+            }
+
             // This works via side effects
             // TODO: Redesign later, side effects are stupid
             if (!setPotionType(potionMeta, potionTypeStr, upgraded, extended)) {
@@ -441,9 +455,8 @@ public class PotionConfig extends LegacyConfigLoader {
             if (potion_section.contains("Children")) {
                 for (String childIngredient : potion_section.getConfigurationSection("Children")
                         .getKeys(false)) {
-                    // Breeze Rod was only for potions after 1.21.0
-                    if (isTrickyTrialsIngredient(childIngredient)
-                            && !mcMMO.getMinecraftGameVersion().isAtLeast(1, 21, 0)) {
+                    if (isIngredientFromNewerVersion(childIngredient,
+                            mcMMO.getMinecraftGameVersion())) {
                         continue;
                     }
                     ItemStack ingredient = loadIngredient(childIngredient);
@@ -473,6 +486,49 @@ public class PotionConfig extends LegacyConfigLoader {
             e.printStackTrace();
             return ERROR_POTION_RESULT;
         }
+    }
+
+    /**
+     * Whether an ingredient in the default potions.yml only exists in a Minecraft version newer
+     * than the one running, so its recipes are left out instead of reported as errors.
+     *
+     * @param ingredientStr the ingredient's material name
+     * @param gameVersion the running Minecraft version
+     * @return true if the ingredient does not exist yet in the running version
+     */
+    @VisibleForTesting
+    static boolean isIngredientFromNewerVersion(@NotNull String ingredientStr,
+            @NotNull MinecraftGameVersion gameVersion) {
+        // Breeze Rod was only for potions after 1.21.0
+        if (isTrickyTrialsIngredient(ingredientStr)) {
+            return !gameVersion.isAtLeast(1, 21, 0);
+        }
+
+        // Ice Balls were added in 26.4
+        return ingredientStr.equalsIgnoreCase(ICE_BALL_STR) && !gameVersion.isAtLeast(26, 4, 0);
+    }
+
+    /**
+     * Whether a potion type in the default potions.yml only exists in a Minecraft version newer
+     * than the one running, so its potions are skipped instead of reported as errors.
+     *
+     * @param potionTypeStr the potion type from potions.yml, with or without a LONG_ or STRONG_
+     * prefix
+     * @param gameVersion the running Minecraft version
+     * @return true if the potion type does not exist yet in the running version
+     */
+    @VisibleForTesting
+    static boolean isPotionTypeFromNewerVersion(@NotNull String potionTypeStr,
+            @NotNull MinecraftGameVersion gameVersion) {
+        String baseName = potionTypeStr.toUpperCase(Locale.ENGLISH);
+        if (baseName.startsWith(PotionUtil.LONG + "_")) {
+            baseName = baseName.substring(PotionUtil.LONG.length() + 1);
+        } else if (baseName.startsWith(PotionUtil.STRONG + "_")) {
+            baseName = baseName.substring(PotionUtil.STRONG.length() + 1);
+        }
+
+        // The Freezing potions were added in 26.4
+        return baseName.equals(FREEZING_POTION_TYPE_STR) && !gameVersion.isAtLeast(26, 4, 0);
     }
 
     private static boolean isTrickyTrialsIngredient(String ingredientStr) {

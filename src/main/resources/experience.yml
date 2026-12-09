@@ -286,6 +286,10 @@ Experience_Values:
         Red_Sand: 40
         Snow: 20
         Snow_Block: 40
+        Snow_Bricks: 40
+        Snow_Brick_Stairs: 40
+        Snow_Brick_Slab: 40
+        Snow_Brick_Wall: 40
         Soul_Sand: 40
         Soul_Soil: 40
         Mud: 80
@@ -470,7 +474,7 @@ Experience_Values:
         Deepslate_Copper_Ore: 750
         Deepslate: 30
         Cobbled_Deepslate: 15
-        Calcite: 400
+        Calcite: 200
         Smooth_Basalt: 300
         Amethyst_Block: 500
         Budding_Amethyst: 400
@@ -588,6 +592,25 @@ Experience_Values:
         Chiseled_Sulfur: 40
         Potent_Sulfur: 60
         Sulfur_Spike: 30
+        Icicle: 20
+        Ice_Crystal: 50
+        Packed_Ice_Bricks: 15
+        Packed_Ice_Brick_Stairs: 15
+        Packed_Ice_Brick_Slab: 15
+        Packed_Ice_Brick_Wall: 15
+        Chiseled_Packed_Ice: 15
+        Calcite_Pillar: 40
+        Calcite_Stairs: 40
+        Calcite_Slab: 40
+        Calcite_Wall: 40
+        Polished_Calcite: 40
+        Polished_Calcite_Stairs: 40
+        Polished_Calcite_Slab: 40
+        Polished_Calcite_Wall: 40
+        Polished_Calcite_Bricks: 40
+        Polished_Calcite_Brick_Stairs: 40
+        Polished_Calcite_Brick_Slab: 40
+        Polished_Calcite_Brick_Wall: 40
     Repair:
         Base: 1000.0
         Wood: 0.6
@@ -688,6 +711,7 @@ Experience_Values:
             Skeleton_Horse: 1.0
             Zombie_Horse: 1.2
             Husk: 3.0
+            Frostbite: 3.2
             Evoker: 3.0
             Polar_Bear: 2.0
             Llama: 1.0
