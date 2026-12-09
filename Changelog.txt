@@ -3,13 +3,17 @@ Version 2.3.003
     Added the Potion of Freezing from Minecraft 26.4 to Alchemy, including its splash, lingering, and extended variants (See notes)
     Fixed Splash Potions of Wind Charging not brewing into Lingering Potions of Wind Charging (See notes)
     Fixed the %mcmmo_xprate_<skill>% placeholder showing 1.0 for players with the 1.25x XP perk
-    Added Mining XP values for Icicle, Ice_Crystal, the Packed Ice Bricks block set, and the Calcite and Polished Calcite block sets to experience.yml
-    Added Excavation XP values for the Snow Bricks block set to experience.yml
-    Added a Combat XP multiplier for the Frostbite to experience.yml
-    Added Icicle and Ice_Crystal to 'Bonus_Drops.Mining' in config.yml
+    Added Mining XP values for Icicle and Ice_Crystal to experience.yml
+    Added Mining XP values for Packed_Ice_Bricks, Packed_Ice_Brick_Stairs, Packed_Ice_Brick_Slab, Packed_Ice_Brick_Wall, and Chiseled_Packed_Ice to experience.yml
+    Added Mining XP values for Calcite_Pillar, Calcite_Stairs, Calcite_Slab, and Calcite_Wall to experience.yml
+    Added Mining XP values for Polished_Calcite, Polished_Calcite_Stairs, Polished_Calcite_Slab, and Polished_Calcite_Wall to experience.yml
+    Added Mining XP values for Polished_Calcite_Bricks, Polished_Calcite_Brick_Stairs, Polished_Calcite_Brick_Slab, and Polished_Calcite_Brick_Wall to experience.yml
+    Added Excavation XP values for Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, and Snow_Brick_Wall to experience.yml
+    Added a Combat XP multiplier for Frostbite to experience.yml
+    Added Bonus_Drops.Mining.Icicle and Bonus_Drops.Mining.Ice_Crystal to config.yml
     Added ICE_BALL as a Tier 1 Alchemy ingredient and the Potion of Freezing entries to potions.yml (See notes)
-    Added the 'Flurry' music disc as a very rare Excavation treasure to treasures.yml (See notes)
-    Added the Snow Bricks block set to 'Drops_From' for the Cake, Diamond, Name Tag, and music disc Excavation treasures in treasures.yml (See notes)
+    Added the 'Flurry' music disc (MUSIC_DISC_FLURRY) as a very rare Excavation treasure from Snow_Bricks to treasures.yml (See notes)
+    Added Snow_Bricks to 'Drops_From' for the CAKE, DIAMOND, TRIDENT, MUSIC_DISC_13, MUSIC_DISC_CAT, and MUSIC_DISC_BOUNCE Excavation treasures in treasures.yml (See notes)
     Lowered the default Calcite XP for Mining in experience.yml (See notes)
 
     NOTES:
@@ -18,7 +22,7 @@ Version 2.3.003
     potions.yml does not auto-update. To get the Potion of Freezing recipes and the Wind Charging fix on an existing server, delete potions.yml and mcMMO will generate a new one on the next start up. If you have customized the file, copy the changes over from the default version here: https://github.com/mcMMO-Dev/mcMMO/blob/master/src/main/resources/potions.yml
     The Wind Charging fix is a one line change if you would rather do it by hand: under SPLASH_POTION_OF_WIND_CHARGING in potions.yml, change 'DRAGON_BREATH: LINGERING_POTION_OF_WIND_CHARGING' to 'DRAGON_BREATH: LINGERING_POTION_WIND_CHARGING'.
     The Potion of Freezing entries are skipped on Minecraft versions older than 26.4, so the same potions.yml works on every supported version.
-    treasures.yml does not auto-update; to get the 'Flurry' Excavation treasure and the Snow Bricks drops on an existing server, add the MUSIC_DISC_FLURRY entry and the four Snow Brick blocks to the 'Drops_From' lists in treasures.yml manually, or delete the file to regenerate it (a copy of the default is saved to defaults/treasures.yml).
+    treasures.yml does not auto-update either, same as potions.yml: delete it or copy the changes over from defaults/treasures.yml.
 
 Version 2.3.002
     Fixed mcMMO failing to start on Spigot 26.3 servers

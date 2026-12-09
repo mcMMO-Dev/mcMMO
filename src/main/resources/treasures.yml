@@ -49,7 +49,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 40
             Retro_Mode: 400
-        Drops_From: [Mud, Clay, Muddy_Mangrove_Roots]
+        Drops_From: [Mud, Clay, Muddy_Mangrove_Roots, Snow_Bricks]
     CAKE:
         Amount: 1
         XP: 3000
@@ -57,7 +57,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 75
             Retro_Mode: 750
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks]
     GUNPOWDER:
         Amount: 1
         XP: 30
@@ -177,7 +177,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 25
             Retro_Mode: 250
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks]
     MUSIC_DISC_CAT:
         Amount: 1
         XP: 3000
@@ -185,7 +185,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 25
             Retro_Mode: 250
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks]
     MUSIC_DISC_BOUNCE:
         Amount: 1
         XP: 3000
@@ -193,7 +193,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 25
             Retro_Mode: 250
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks]
     MUSIC_DISC_FLURRY:
         Amount: 1
         XP: 3000
@@ -201,7 +201,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 25
             Retro_Mode: 250
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Snow_Bricks]
     DIAMOND:
         Amount: 1
         XP: 1000
@@ -209,7 +209,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 35
             Retro_Mode: 350
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Mud, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Mud, Snow_Bricks]
     COCOA_BEANS:
         Amount: 1
         XP: 100
@@ -233,7 +233,7 @@ Excavation:
         Level_Requirement:
             Standard_Mode: 25
             Retro_Mode: 250
-        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil, Snow_Bricks, Snow_Brick_Stairs, Snow_Brick_Slab, Snow_Brick_Wall]
+        Drops_From: [Dirt, Coarse_Dirt, Podzol, Grass_Block, Sand, Red_Sand, Gravel, Clay, Mycelium, Soul_Sand, Soul_Soil]
 
 #
 #  Settings for Hylian Luck
