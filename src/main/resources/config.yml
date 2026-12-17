@@ -613,6 +613,7 @@ Bonus_Drops:
         Cracked_Nether_Bricks: true
         Chiseled_Nether_Bricks: true
         Chain: true
+        Iron_Chain: true
         Blackstone: true
         Basalt: true
         Polished_Basalt: true

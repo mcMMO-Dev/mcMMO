@@ -485,6 +485,7 @@ Experience_Values:
         Bone_Block: 500
         Crying_Obsidian: 3000
         Chain: 100
+        Iron_Chain: 100
         Blackstone: 55
         Warped_Nylium: 5
         Crimson_Nylium: 5
@@ -502,7 +503,7 @@ Experience_Values:
         Deepslate_Diamond_Ore: 3600
         Emerald_Ore: 1000
         Deepslate_Emerald_Ore: 1700
-        End_Bricks: 50
+        End_Stone_Bricks: 50
         Chiseled_Nether_Bricks: 50
         Cracked_Nether_Bricks: 50
         Nether_Bricks: 50
@@ -633,7 +634,7 @@ Experience_Values:
         Deepslate_Emerald_Ore: 110
         Deepslate_Iron_Ore: 40
         Deepslate_Gold_Ore: 50
-        Deepslate_Lapis_Lazuli_Ore: 60
+        Deepslate_Lapis_Ore: 60
         Copper_Ore: 15
         Ancient_Debris: 200
         Coal_Ore: 10

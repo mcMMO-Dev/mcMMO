@@ -50,6 +50,18 @@ class MaterialMapStoreTest {
             assertThat(store.isIntendedToolPickaxe(blockKey)).isTrue();
         }
 
+        /** Chains became iron chains in newer versions, and both versions are supported. */
+        @ParameterizedTest
+        @ValueSource(strings = {"chain", "iron_chain", "end_stone_bricks"})
+        void chainsAndEndStoneBricksShouldBePickaxeTargets(final String blockKey) {
+            // Given - a fully populated material map store
+            final MaterialMapStore store = new MaterialMapStore();
+
+            // When - the block is looked up
+            // Then - it is a pickaxe target
+            assertThat(store.isIntendedToolPickaxe(blockKey)).isTrue();
+        }
+
         /** Snow bricks need a shovel, so they must stay out of the pickaxe register. */
         @ParameterizedTest
         @ValueSource(strings = {

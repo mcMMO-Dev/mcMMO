@@ -264,7 +264,8 @@ public class MaterialMapStore {
         intendedToolPickAxe.add("block_of_redstone");
         intendedToolPickAxe.add("brewing_stand");
         intendedToolPickAxe.add("cauldron");
-        intendedToolPickAxe.add("chain");
+        intendedToolPickAxe.add("chain"); // iron_chain in newer versions
+        intendedToolPickAxe.add("iron_chain");
         intendedToolPickAxe.add("hopper");
         intendedToolPickAxe.add("iron_bars");
         intendedToolPickAxe.add("iron_door");
@@ -324,6 +325,7 @@ public class MaterialMapStore {
         intendedToolPickAxe.add("dropper");
         intendedToolPickAxe.add("enchantment_table");
         intendedToolPickAxe.add("end_stone");
+        intendedToolPickAxe.add("end_stone_bricks");
         intendedToolPickAxe.add("ender_chest");
         intendedToolPickAxe.add("furnace");
         intendedToolPickAxe.add("glazed_terracotta");

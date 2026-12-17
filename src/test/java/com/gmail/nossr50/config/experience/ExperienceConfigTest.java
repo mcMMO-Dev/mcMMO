@@ -7,10 +7,12 @@ import static org.mockito.Mockito.mock;
 
 import com.gmail.nossr50.config.BukkitConfig;
 import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
+import com.gmail.nossr50.util.text.ConfigStringUtils;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.junit.jupiter.api.Nested;
@@ -182,6 +184,48 @@ class ExperienceConfigTest {
             // And - both lookups report the shipped value
             assertThat(experienceConfig.getCombatXP(entityType)).isEqualTo(expectedMultiplier);
             assertThat(experienceConfig.getAnimalsXP(entityType)).isEqualTo(expectedMultiplier);
+        }
+    }
+
+    /**
+     * Block and item XP is looked up by the {@link Material} name, so a shipped key spelled any
+     * other way is never read and the block gives no XP.
+     */
+    @Nested
+    class ShippedMaterialXp {
+
+        @ParameterizedTest(name = "{0} {1} should ship with {2} XP")
+        @CsvSource({
+                "Smelting, DEEPSLATE_LAPIS_ORE, 60",
+                "Mining, END_STONE_BRICKS, 50",
+                "Mining, CHAIN, 100",
+        })
+        void shippedXpShouldBeKeyedByTheMaterialName(final String skillSection,
+                final Material material, final int expectedXp) {
+            // Given - the experience.yml shipped with the plugin
+            final YamlConfiguration shippedYaml = shippedExperienceYaml();
+
+            // When - the XP is looked up under the name mcMMO builds for the material
+            final int xp = shippedYaml.getInt("Experience_Values." + skillSection + "."
+                    + ConfigStringUtils.getMaterialConfigString(material));
+
+            // Then
+            assertThat(xp).isEqualTo(expectedXp);
+        }
+
+        /**
+         * Chains became iron chains after the compile API, so there is no constant to look the new
+         * name up with. Both names have to ship because both versions are supported.
+         */
+        @Test
+        void ironChainShouldShipWithTheSameMiningXpAsChain() {
+            // Given - the experience.yml shipped with the plugin
+            final YamlConfiguration shippedYaml = shippedExperienceYaml();
+
+            // Then - the same block gives the same XP under either name
+            assertThat(shippedYaml.getInt("Experience_Values.Mining.Iron_Chain"))
+                    .isPositive()
+                    .isEqualTo(shippedYaml.getInt("Experience_Values.Mining.Chain"));
         }
     }
 
