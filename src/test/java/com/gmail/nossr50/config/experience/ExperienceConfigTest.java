@@ -171,6 +171,7 @@ class ExperienceConfigTest {
                 "MOOSHROOM, 1.2",
                 "ZOMBIFIED_PIGLIN, 3.0",
                 "WANDERING_TRADER, 1.0",
+                "VEX, 1.0",
         })
         void getCombatXPShouldReadTheShippedMultiplier(final EntityType entityType,
                 final double expectedMultiplier) {
@@ -184,6 +185,22 @@ class ExperienceConfigTest {
             // And - both lookups report the shipped value
             assertThat(experienceConfig.getCombatXP(entityType)).isEqualTo(expectedMultiplier);
             assertThat(experienceConfig.getAnimalsXP(entityType)).isEqualTo(expectedMultiplier);
+        }
+
+        /**
+         * Creakings are newer than the compile API, so there is no constant to look them up with.
+         * A hostile mob without an entry gives no XP either way; the entry makes that visible and
+         * gives admins something to change.
+         */
+        @Test
+        void creakingShouldShipWithAnExplicitZero() {
+            // Given - the experience.yml shipped with the plugin
+            final YamlConfiguration shippedYaml = shippedExperienceYaml();
+
+            // Then - the entry is present, and it is zero
+            assertThat(shippedYaml.isSet("Experience_Values.Combat.Multiplier.Creaking")).isTrue();
+            assertThat(shippedYaml.getDouble("Experience_Values.Combat.Multiplier.Creaking"))
+                    .isZero();
         }
     }
 

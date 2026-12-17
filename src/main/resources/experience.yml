@@ -716,6 +716,7 @@ Experience_Values:
             Polar_Bear: 2.0
             Llama: 1.0
             Vindicator: 3.0
+            Vex: 1.0
             Stray: 2.0
             Rabbit: 1.0
             Chicken: 1.0
@@ -761,5 +762,6 @@ Experience_Values:
             Camel_Husk: 1.25
             Bogged: 2.0
             Breeze: 4.0
+            Creaking: 0.0
             Armor_Stand: 0.0
             Mannequin: 0.0

@@ -5,6 +5,8 @@ Version 2.3.004
     Fixed Deepslate Lapis Ore not giving Smelting XP (See notes)
     Fixed End Stone Bricks not giving Mining XP (See notes)
     Fixed Iron Chains not giving Mining XP or bonus drops on Minecraft versions that renamed Chain to Iron Chain
+    Added a Combat XP multiplier of 1.0 for Vex to experience.yml
+    Added a Combat XP multiplier of 0.0 for Creaking to experience.yml
     Added Experience_Values.Mining.Iron_Chain to experience.yml
     Added Bonus_Drops.Mining.Iron_Chain to config.yml
     Renamed Snowman to Snow_Golem, Mushroom_Cow to Mooshroom, and Wandering_trader to Wandering_Trader under Experience_Values.Combat.Multiplier in experience.yml (See notes)
