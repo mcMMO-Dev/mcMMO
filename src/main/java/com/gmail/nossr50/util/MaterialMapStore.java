@@ -449,7 +449,7 @@ public class MaterialMapStore {
         //1.17 Mining (non-ores)
         intendedToolPickAxe.add("calcite");
         intendedToolPickAxe.add("smooth_basalt");
-        intendedToolPickAxe.add("block_of_amethyst");
+        intendedToolPickAxe.add("amethyst_block");
         intendedToolPickAxe.add("small_amethyst_bud");
         intendedToolPickAxe.add("medium_amethyst_bud");
         intendedToolPickAxe.add("large_amethyst_bud");

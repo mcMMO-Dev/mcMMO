@@ -5,6 +5,7 @@ Version 2.3.004
     Fixed Deepslate Lapis Ore not giving Smelting XP (See notes)
     Fixed End Stone Bricks not giving Mining XP (See notes)
     Fixed Iron Chains not giving Mining XP or bonus drops on Minecraft versions that renamed Chain to Iron Chain
+    Fixed Amethyst Blocks not giving bonus drops from Mining (See notes)
     Added a Combat XP multiplier of 1.0 for Vex to experience.yml
     Added a Combat XP multiplier of 0.0 for Creaking to experience.yml
     Added Experience_Values.Mining.Iron_Chain to experience.yml
@@ -12,10 +13,12 @@ Version 2.3.004
     Renamed Snowman to Snow_Golem, Mushroom_Cow to Mooshroom, and Wandering_trader to Wandering_Trader under Experience_Values.Combat.Multiplier in experience.yml (See notes)
     Removed the unused Pig_Zombie and Zombie_Pigman from Experience_Values.Combat.Multiplier in experience.yml
     Renamed Experience_Values.Smelting.Deepslate_Lapis_Lazuli_Ore to Deepslate_Lapis_Ore and Experience_Values.Mining.End_Bricks to End_Stone_Bricks in experience.yml (See notes)
+    Renamed Bonus_Drops.Mining.Block_Of_Amethyst to Amethyst_Block in config.yml (See notes)
     Renamed Shake.SNOWMAN to Shake.SNOW_GOLEM and Shake.PIG_ZOMBIE to Shake.ZOMBIFIED_PIGLIN in fishing_treasures.yml (See notes)
 
     NOTES:
     experience.yml auto-updates on startup, so the renamed entries are added to existing configs with their default values. If you had customized Snowman, Mushroom_Cow, Wandering_trader, Deepslate_Lapis_Lazuli_Ore, or End_Bricks, copy your values over to the new names. The old entries do nothing and can be deleted.
+    config.yml auto-updates on startup, so Bonus_Drops.Mining.Amethyst_Block is added to existing configs and turned on. If you had Block_Of_Amethyst set to false, set Amethyst_Block to false as well. The old entry does nothing and can be deleted.
     fishing_treasures.yml is updated for you on startup, the old Shake sections are renamed and any changes you made to them are kept. If you already added a section with the new name, that one is kept and the old one is removed.
 
 Version 2.3.003

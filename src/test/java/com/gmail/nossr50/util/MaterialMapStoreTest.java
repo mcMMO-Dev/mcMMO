@@ -62,6 +62,16 @@ class MaterialMapStoreTest {
             assertThat(store.isIntendedToolPickaxe(blockKey)).isTrue();
         }
 
+        @Test
+        void amethystBlockShouldBePickaxeTarget() {
+            // Given - a fully populated material map store
+            final MaterialMapStore store = new MaterialMapStore();
+
+            // When - an amethyst block is looked up by its game name, not its display name
+            // Then - it is a pickaxe target
+            assertThat(store.isIntendedToolPickaxe("amethyst_block")).isTrue();
+        }
+
         /** Snow bricks need a shovel, so they must stay out of the pickaxe register. */
         @ParameterizedTest
         @ValueSource(strings = {
