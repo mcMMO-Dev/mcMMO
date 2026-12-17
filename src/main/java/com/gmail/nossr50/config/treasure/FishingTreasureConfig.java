@@ -167,6 +167,17 @@ public class FishingTreasureConfig extends BukkitConfig {
             }
         }
 
+        if (renameOutdatedShakeEntityIds(config)) {
+            try {
+                config.save(getFile());
+            } catch (IOException e) {
+                mcMMO.p.getLogger().log(Level.SEVERE,
+                        "Failed to save " + FILENAME + " after renaming outdated Shake mob names."
+                                + " The renamed sections are still used until the server stops.",
+                        e);
+            }
+        }
+
         logLoadSummary(mcMMO.p.getLogger(), FILENAME, "Fishing", loadTreasures("Fishing"));
         loadEnchantments();
 
@@ -194,20 +205,49 @@ public class FishingTreasureConfig extends BukkitConfig {
     @VisibleForTesting
     static boolean fixMooshroomEntityId(
             final @NotNull org.bukkit.configuration.file.YamlConfiguration configuration) {
-        final ConfigurationSection oldSection = configuration.getConfigurationSection(
-                "Shake.MUSHROOM_COW");
+        return renameShakeSection(configuration, "MUSHROOM_COW", "MOOSHROOM");
+    }
+
+    /**
+     * Renames Shake sections that shipped under mob names {@link EntityType} no longer has. The
+     * loader looks sections up by the current name, so it never reads the old ones.
+     *
+     * <p>Safe to run on every startup: a config without the old names is left alone.
+     *
+     * @param configuration the loaded YAML configuration to patch in-memory
+     * @return {@code true} if the configuration changed and needs saving
+     */
+    @VisibleForTesting
+    static boolean renameOutdatedShakeEntityIds(final @NotNull YamlConfiguration configuration) {
+        final boolean snowGolemRenamed =
+                renameShakeSection(configuration, "SNOWMAN", "SNOW_GOLEM");
+        final boolean zombifiedPiglinRenamed =
+                renameShakeSection(configuration, "PIG_ZOMBIE", "ZOMBIFIED_PIGLIN");
+        return snowGolemRenamed || zombifiedPiglinRenamed;
+    }
+
+    /**
+     * Moves {@code Shake.<oldName>} to {@code Shake.<newName>}. A section already present under the
+     * new name is the one in use, so it is kept and the old section is only removed.
+     *
+     * @return {@code true} if the old section was present
+     */
+    private static boolean renameShakeSection(final @NotNull YamlConfiguration configuration,
+            final @NotNull String oldName, final @NotNull String newName) {
+        final String oldPath = "Shake." + oldName;
+        final String newPath = "Shake." + newName;
+        final ConfigurationSection oldSection = configuration.getConfigurationSection(oldPath);
         if (oldSection == null) {
             return false;
         }
 
-        // Don't overwrite intentional user config for the correct key.
-        if (configuration.getConfigurationSection("Shake.MOOSHROOM") == null) {
+        if (configuration.getConfigurationSection(newPath) == null) {
             for (final String key : oldSection.getKeys(false)) {
-                configuration.set("Shake.MOOSHROOM." + key, oldSection.get(key));
+                configuration.set(newPath + "." + key, oldSection.get(key));
             }
-            LOGGER.info("Renamed Shake.MUSHROOM_COW to Shake.MOOSHROOM in fishing_treasures.yml.");
+            LOGGER.info("Renamed " + oldPath + " to " + newPath + " in " + FILENAME + ".");
         }
-        configuration.set("Shake.MUSHROOM_COW", null);
+        configuration.set(oldPath, null);
         return true;
     }
 

@@ -2,13 +2,19 @@ package com.gmail.nossr50.config.treasure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.EntityType;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class FishingTreasureConfigTest {
@@ -173,6 +179,96 @@ class FishingTreasureConfigTest {
             assertThat(config.getInt("Shake.MOOSHROOM.MILK_BUCKET.Amount"))
                     .as("Amount should be copied faithfully to MOOSHROOM")
                     .isEqualTo(1);
+        }
+    }
+
+    /**
+     * Shake sections are looked up by {@link EntityType} name, so a section under any other name is
+     * never read and the mob drops nothing.
+     */
+    @Nested
+    class ShakeEntityIds {
+
+        @Test
+        void shippedShakeSectionsShouldAllBeEntityTypeNames() {
+            // Given - the fishing_treasures.yml bundled with the plugin
+            final InputStream resource = FishingTreasureConfig.class.getClassLoader()
+                    .getResourceAsStream(FishingTreasureConfig.FILENAME);
+            assertThat(resource).as("bundled fishing_treasures.yml resource").isNotNull();
+            final YamlConfiguration shippedConfig = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(resource, StandardCharsets.UTF_8));
+
+            // Then - every Shake section belongs to a mob the loader looks for
+            final List<String> entityTypeNames =
+                    Arrays.stream(EntityType.values()).map(EntityType::name).toList();
+            assertThat(shippedConfig.getConfigurationSection("Shake").getKeys(false))
+                    .isNotEmpty()
+                    .isSubsetOf(entityTypeNames);
+        }
+
+        @ParameterizedTest(name = "Shake.{0} should become Shake.{1}")
+        @CsvSource({
+                "SNOWMAN, SNOW_GOLEM",
+                "PIG_ZOMBIE, ZOMBIFIED_PIGLIN",
+        })
+        void renameShouldMoveCustomizedDropsToTheCurrentName(final String oldName,
+                final String newName) throws Exception {
+            // Given - an existing config with a customized drop under the old mob name
+            final YamlConfiguration config = loadYaml("Shake:\n"
+                    + "  " + oldName + ":\n"
+                    + "    DIAMOND:\n"
+                    + "      Amount: 7\n"
+                    + "      Drop_Chance: 12.5\n");
+
+            // When - the sections are renamed and the file is saved and read back
+            final boolean renamed = FishingTreasureConfig.renameOutdatedShakeEntityIds(config);
+            final YamlConfiguration reloadedConfig = new YamlConfiguration();
+            reloadedConfig.loadFromString(config.saveToString());
+
+            // Then - the customized drop is under the current name and the old section is gone
+            assertThat(renamed).isTrue();
+            assertThat(reloadedConfig.getInt("Shake." + newName + ".DIAMOND.Amount")).isEqualTo(7);
+            assertThat(reloadedConfig.getDouble("Shake." + newName + ".DIAMOND.Drop_Chance"))
+                    .isEqualTo(12.5);
+            assertThat(reloadedConfig.contains("Shake." + oldName)).isFalse();
+        }
+
+        @Test
+        void renameShouldKeepTheCurrentSectionWhenBothNamesArePresent() {
+            // Given - an admin already added a section under the current name
+            final YamlConfiguration config = loadYaml("Shake:\n"
+                    + "  SNOWMAN:\n"
+                    + "    PUMPKIN:\n"
+                    + "      Drop_Chance: 3.0\n"
+                    + "  SNOW_GOLEM:\n"
+                    + "    SNOWBALL:\n"
+                    + "      Drop_Chance: 42.0\n");
+
+            // When
+            final boolean renamed = FishingTreasureConfig.renameOutdatedShakeEntityIds(config);
+
+            // Then - the section that was already in use is untouched
+            assertThat(renamed).isTrue();
+            assertThat(config.getDouble("Shake.SNOW_GOLEM.SNOWBALL.Drop_Chance")).isEqualTo(42.0);
+            assertThat(config.contains("Shake.SNOW_GOLEM.PUMPKIN")).isFalse();
+            assertThat(config.contains("Shake.SNOWMAN")).isFalse();
+        }
+
+        @Test
+        void renameShouldNotRecreateSectionsAnAdminDeleted() {
+            // Given - a config with neither name present
+            final YamlConfiguration config = loadYaml("Shake:\n"
+                    + "  COW:\n"
+                    + "    LEATHER:\n"
+                    + "      Drop_Chance: 49.0\n");
+
+            // When
+            final boolean renamed = FishingTreasureConfig.renameOutdatedShakeEntityIds(config);
+
+            // Then - nothing is added, and the caller is told not to rewrite the file
+            assertThat(renamed).isFalse();
+            assertThat(config.getConfigurationSection("Shake").getKeys(false))
+                    .containsExactly("COW");
         }
     }
 

@@ -687,7 +687,6 @@ Experience_Values:
             Ghast: 3.0
             Happy_Ghast: 1.0
             Ghastling: 0.5
-            Pig_Zombie: 3.0
             Enderman: 1.0
             Cave_Spider: 3.0
             Silverfish: 3.0
@@ -720,7 +719,7 @@ Experience_Values:
             Rabbit: 1.0
             Chicken: 1.0
             Bat: 1.0
-            Mushroom_Cow: 1.2
+            Mooshroom: 1.2
             Cow: 1.0
             Turtle: 1.1
             Sheep: 1.0
@@ -728,7 +727,7 @@ Experience_Values:
             Squid: 1.0
             Ocelot: 1.0
             Villager: 1.0
-            Snowman: 0.0
+            Snow_Golem: 0.0
             Parrot: 1.0
             Illusioner: 3.0
             Drowned: 1.0
@@ -740,12 +739,11 @@ Experience_Values:
             Pillager: 2.0
             Ravager: 4.0
             Trader_Llama: 1.0
-            Wandering_trader: 1.0
+            Wandering_Trader: 1.0
             Bee: 1.5
             Piglin: 2.0
             Piglin_Brute: 4.5
             Hoglin: 4.0
-            Zombie_Pigman: 3.0
             Zombified_Piglin: 3.0
             Strider: 1.2
             Zoglin: 2.5

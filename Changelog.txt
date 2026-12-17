@@ -1,3 +1,15 @@
+Version 2.3.004
+    Fixed Snow Golems giving Combat XP when experience.yml has them set to give none (See notes)
+    Fixed Snow Golems and Zombified Piglins not dropping anything from Shake (See notes)
+    Fixed the Mooshroom and Wandering Trader Combat XP multipliers in experience.yml being ignored (See notes)
+    Renamed Snowman to Snow_Golem, Mushroom_Cow to Mooshroom, and Wandering_trader to Wandering_Trader under Experience_Values.Combat.Multiplier in experience.yml (See notes)
+    Removed the unused Pig_Zombie and Zombie_Pigman from Experience_Values.Combat.Multiplier in experience.yml
+    Renamed Shake.SNOWMAN to Shake.SNOW_GOLEM and Shake.PIG_ZOMBIE to Shake.ZOMBIFIED_PIGLIN in fishing_treasures.yml (See notes)
+
+    NOTES:
+    experience.yml auto-updates on startup, so Snow_Golem, Mooshroom, and Wandering_Trader are added to existing configs with their default values. If you had customized Snowman, Mushroom_Cow, or Wandering_trader, copy your values over to the new names. The old entries do nothing and can be deleted.
+    fishing_treasures.yml is updated for you on startup, the old Shake sections are renamed and any changes you made to them are kept. If you already added a section with the new name, that one is kept and the old one is removed.
+
 Version 2.3.003
     Added compatibility for new blocks, items, and mobs from Minecraft 26.4 (Deep Freeze) to mcMMO
     Added the Potion of Freezing from Minecraft 26.4 to Alchemy, including its splash, lingering, and extended variants (See notes)

@@ -670,7 +670,7 @@ Shake:
             XP: 0
             Drop_Chance: 100.0
             Drop_Level: 0
-    PIG_ZOMBIE:
+    ZOMBIFIED_PIGLIN:
         ROTTEN_FLESH:
             Amount: 1
             XP: 0
@@ -741,7 +741,7 @@ Shake:
             XP: 0
             Drop_Chance: 50.0
             Drop_Level: 0
-    SNOWMAN:
+    SNOW_GOLEM:
         PUMPKIN:
             Amount: 1
             XP: 0

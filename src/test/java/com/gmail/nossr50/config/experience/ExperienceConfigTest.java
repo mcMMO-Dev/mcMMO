@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.EntityType;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -152,6 +153,35 @@ class ExperienceConfigTest {
                     .containsOnly(
                             entry(PrimarySkillType.MINING, 5.3),
                             entry(PrimarySkillType.HERBALISM, 2.0));
+        }
+    }
+
+    /**
+     * The getters build their key from the {@link EntityType} name, so a shipped key spelled any
+     * other way is never read and the mob silently falls back to the default multiplier.
+     */
+    @Nested
+    class ShippedCombatMultipliers {
+
+        @ParameterizedTest(name = "{0} should use its shipped multiplier of {1}")
+        @CsvSource({
+                "SNOW_GOLEM, 0.0",
+                "MOOSHROOM, 1.2",
+                "ZOMBIFIED_PIGLIN, 3.0",
+                "WANDERING_TRADER, 1.0",
+        })
+        void getCombatXPShouldReadTheShippedMultiplier(final EntityType entityType,
+                final double expectedMultiplier) {
+            // Given - the experience.yml shipped with the plugin, with no admin edits
+            final ExperienceConfig experienceConfig =
+                    experienceConfigBackedBy(shippedExperienceYaml());
+
+            // Then - the mob has its own entry, so the default multiplier is not used for it
+            assertThat(experienceConfig.hasCombatXP(entityType)).isTrue();
+
+            // And - both lookups report the shipped value
+            assertThat(experienceConfig.getCombatXP(entityType)).isEqualTo(expectedMultiplier);
+            assertThat(experienceConfig.getAnimalsXP(entityType)).isEqualTo(expectedMultiplier);
         }
     }
 
