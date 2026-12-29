@@ -1,4 +1,5 @@
 Version 2.3.004
+    Fixed commands rejecting custom skill names suggested by tab completion when using en_US (Thanks ShiroKSH)
     Fixed Snow Golems giving Combat XP when experience.yml has them set to give none (See notes)
     Fixed Snow Golems and Zombified Piglins not dropping anything from Shake (See notes)
     Fixed the Mooshroom and Wandering Trader Combat XP multipliers in experience.yml being ignored (See notes)

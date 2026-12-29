@@ -391,6 +391,21 @@ class SkillToolsTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
+    @Test
+    void matchSkillShouldAcceptCustomCompletionsInTheDefaultLocale() throws Exception {
+        try {
+            when(generalConfig.getLocale()).thenReturn("en_US");
+            mockedLocaleLoader.when(() -> LocaleLoader.getString("Mining.SkillName")).thenReturn("Bergbau");
+            final SkillTools skillTools = newSkillToolsForVersion(1, 21, 11);
+
+            assertThat(skillTools.LOCALIZED_SKILL_NAMES).contains("bergbau");
+            assertThat(skillTools.matchSkill("bergbau")).isEqualTo(PrimarySkillType.MINING);
+            assertThat(skillTools.matchSkill("mining")).isEqualTo(PrimarySkillType.MINING);
+        } finally {
+            restoreLocaleDefaults();
+        }
+    }
+
     /**
      * matchSkill caches successful lookups per locale generation. Until a locale reload
      * bumps the generation, repeated lookups are served from the cache even if the
