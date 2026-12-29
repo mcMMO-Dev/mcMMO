@@ -298,8 +298,7 @@ public class TextComponentFactory {
 
         return Component.text()
                 .append(LocaleLoader.getTextComponent(localeKey, skillName))
-                .clickEvent(ClickEvent.runCommand(
-                        "/mmoinfo " + subSkillType.getNiceNameNoSpaces(subSkillType)));
+                .clickEvent(ClickEvent.runCommand("/mmoinfo " + subSkillType.name()));
     }
 
     // ---------------------------------------------------------------------------

@@ -6,6 +6,7 @@ Version 2.3.004
     Fixed End Stone Bricks not giving Mining XP (See notes)
     Fixed Iron Chains not giving Mining XP or bonus drops on Minecraft versions that renamed Chain to Iron Chain
     Fixed Amethyst Blocks not giving bonus drops from Mining (See notes)
+    Fixed clicking Double Drops in the Mining menu opening the Herbalism description (Thanks ShiroKSH)
     Added a Combat XP multiplier of 1.0 for Vex to experience.yml
     Added a Combat XP multiplier of 0.0 for Creaking to experience.yml
     Added Experience_Values.Mining.Iron_Chain to experience.yml
