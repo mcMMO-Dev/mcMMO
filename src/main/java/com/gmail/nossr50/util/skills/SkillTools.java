@@ -395,13 +395,11 @@ public class SkillTools {
             return match;
         }
 
-        if (!pluginRef.getGeneralConfig().getLocale().equalsIgnoreCase("en_US")) {
-            for (PrimarySkillType type : PrimarySkillType.values()) {
-                final String localized = getHeaderBannerSkillName(type);
-                if (skillName.equalsIgnoreCase(localized)) {
-                    cache.matchByName().put(lookupKey, type);
-                    return type;
-                }
+        for (PrimarySkillType type : PrimarySkillType.values()) {
+            final String localized = getHeaderBannerSkillName(type);
+            if (skillName.equalsIgnoreCase(localized)) {
+                cache.matchByName().put(lookupKey, type);
+                return type;
             }
         }
 
