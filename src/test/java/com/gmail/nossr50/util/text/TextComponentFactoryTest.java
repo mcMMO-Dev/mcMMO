@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.gmail.nossr50.commands.skills.MmoInfoCommand;
 import com.gmail.nossr50.config.GeneralConfig;
 import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
 import com.gmail.nossr50.datatypes.skills.SubSkillType;
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.util.Permissions;
+import com.gmail.nossr50.util.skills.RankUtils;
 import com.gmail.nossr50.util.skills.SkillTools;
 import java.io.File;
 import java.io.IOException;
@@ -20,8 +23,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,6 +35,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -74,6 +80,28 @@ class TextComponentFactoryTest {
     @AfterAll
     void tearDownAll() {
         mockedMcMMO.close();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SubSkillType.class, names = {"MINING_DOUBLE_DROPS", "HERBALISM_DOUBLE_DROPS"})
+    void doubleDropsButtonTargetsItsOwnSkill(final SubSkillType skill) {
+        final Player player = mock(Player.class);
+        final List<Component> buttons = new ArrayList<>();
+        try (var permissions = Mockito.mockStatic(Permissions.class);
+                var ranks = Mockito.mockStatic(RankUtils.class)) {
+            permissions.when(() -> Permissions.isSubSkillEnabled(player, skill)).thenReturn(true);
+            ranks.when(() -> RankUtils.hasUnlockedSubskill(player, skill)).thenReturn(true);
+            TextComponentFactory.appendSubSkillTextComponents(player, buttons, skill.getParentSkill());
+        }
+
+        assertThat(buttons).singleElement().satisfies(button -> {
+            final ClickEvent click = button.clickEvent();
+            assertThat(click).isNotNull();
+            assertThat(click.action()).isEqualTo(ClickEvent.Action.RUN_COMMAND);
+            assertThat(click.value()).startsWith("/mmoinfo ");
+            assertThat(new MmoInfoCommand().matchSubSkill(click.value().substring("/mmoinfo ".length())))
+                    .isEqualTo(skill);
+        });
     }
 
     // -------------------------------------------------------------------------
