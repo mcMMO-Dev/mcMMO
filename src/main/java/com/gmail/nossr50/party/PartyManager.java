@@ -420,11 +420,12 @@ public final class PartyManager {
     }
 
     /**
-     * Accept a party invitation
+     * Check whether the party a player was invited to can still be joined, telling them why if not.
      *
-     * @param mmoPlayer The player to add to the party
+     * @param mmoPlayer The invited player
+     * @return true if the party still exists and is not full
      */
-    public void joinInvitedParty(@NotNull McMMOPlayer mmoPlayer) {
+    public boolean canJoinInvitedParty(@NotNull McMMOPlayer mmoPlayer) {
         requireNonNull(mmoPlayer, "mmoPlayer cannot be null!");
         Party invite = mmoPlayer.getPartyInvite();
 
@@ -433,7 +434,7 @@ public final class PartyManager {
             NotificationManager.sendPlayerInformation(mmoPlayer.getPlayer(),
                     NotificationType.PARTY_MESSAGE,
                     "Party.Disband");
-            return;
+            return false;
         }
 
         /*
@@ -445,8 +446,25 @@ public final class PartyManager {
                     NotificationType.PARTY_MESSAGE,
                     "Commands.Party.PartyFull.InviteAccept", invite.getName(),
                     String.valueOf(pluginRef.getGeneralConfig().getPartyMaxSize()));
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Accept a party invitation
+     *
+     * @param mmoPlayer The player to add to the party
+     */
+    public void joinInvitedParty(@NotNull McMMOPlayer mmoPlayer) {
+        requireNonNull(mmoPlayer, "mmoPlayer cannot be null!");
+
+        if (!canJoinInvitedParty(mmoPlayer)) {
             return;
         }
+
+        Party invite = mmoPlayer.getPartyInvite();
 
         NotificationManager.sendPlayerInformation(mmoPlayer.getPlayer(),
                 NotificationType.PARTY_MESSAGE,

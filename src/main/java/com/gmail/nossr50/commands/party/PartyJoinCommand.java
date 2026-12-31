@@ -59,14 +59,15 @@ public class PartyJoinCommand implements CommandExecutor {
 
                 String partyName = targetParty.getName();
 
-                // Changing parties
-                if (!mcMMO.p.getPartyManager().changeOrJoinParty(mmoPlayer, partyName)) {
-                    return true;
-                }
-
+                // Check before leaving the current party, or a full party would leave them in none
                 if (mcMMO.p.getPartyManager().isPartyFull(player, targetParty)) {
                     player.sendMessage(LocaleLoader.getString("Commands.Party.PartyFull",
                             targetParty.toString()));
+                    return true;
+                }
+
+                // Changing parties
+                if (!mcMMO.p.getPartyManager().changeOrJoinParty(mmoPlayer, partyName)) {
                     return true;
                 }
 

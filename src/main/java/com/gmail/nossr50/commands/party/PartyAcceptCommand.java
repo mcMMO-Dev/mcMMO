@@ -30,6 +30,11 @@ public class PartyAcceptCommand implements CommandExecutor {
                 return true;
             }
 
+            // Check before leaving the current party, or a failed join would leave them in none
+            if (!mcMMO.p.getPartyManager().canJoinInvitedParty(mmoPlayer)) {
+                return true;
+            }
+
             // Changing parties
             if (!mcMMO.p.getPartyManager()
                     .changeOrJoinParty(mmoPlayer, mmoPlayer.getPartyInvite().getName())) {
