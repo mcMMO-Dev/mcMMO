@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -64,10 +66,10 @@ class ItemUtilsTest extends MMOTestEnvironment {
         when(playerInventory.contains(Material.WHEAT_SEEDS)).thenReturn(true);
         when(playerInventory.getStorageContents()).thenAnswer(invocation -> storageContents.get());
         doAnswer(invocation -> {
-            final ItemStack[] updatedStorage = invocation.getArgument(0);
-            storageContents.set(updatedStorage);
+            storageContents.get()[invocation.<Integer>getArgument(0)] =
+                    invocation.getArgument(1);
             return null;
-        }).when(playerInventory).setStorageContents(any(ItemStack[].class));
+        }).when(playerInventory).setItem(anyInt(), any());
         when(playerInventory.getItemInOffHand()).thenReturn(new ItemStack(Material.AIR));
 
         // The helper should consume by material directly from storage so renamed seeds are not
@@ -77,6 +79,27 @@ class ItemUtilsTest extends MMOTestEnvironment {
         assertNull(storageContents.get()[0],
                 "Material-based removal should consume the renamed seed from storage.");
         verify(playerInventory, never()).removeItem(any(ItemStack.class));
+    }
+
+    @Test
+    void removeItemIncludingOffHandWritesOnlyTheChangedStorageSlot() {
+        final ItemStack otherItem = mock(ItemStack.class);
+        when(otherItem.getType()).thenReturn(Material.DIRT);
+        final ItemStack seedStack = mock(ItemStack.class);
+        when(seedStack.getType()).thenReturn(Material.WHEAT_SEEDS);
+        when(seedStack.getAmount()).thenReturn(5);
+        final ItemStack[] storageContents = {otherItem, seedStack, null};
+
+        when(playerInventory.getStorageContents()).thenReturn(storageContents);
+
+        ItemUtils.removeItemIncludingOffHand(player, Material.WHEAT_SEEDS, 1);
+
+        // Replacing the whole storage would make the server resend every slot to the client.
+        verify(seedStack).setAmount(4);
+        verify(playerInventory).setItem(1, seedStack);
+        verify(playerInventory, never()).setItem(eq(0), any());
+        verify(playerInventory, never()).setItem(eq(2), any());
+        verify(playerInventory, never()).setStorageContents(any(ItemStack[].class));
     }
 
     private ItemStack createRenamedSeedStack() {
