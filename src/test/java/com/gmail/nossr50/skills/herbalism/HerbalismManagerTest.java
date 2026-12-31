@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -77,10 +78,10 @@ class HerbalismManagerTest extends MMOTestEnvironment {
         when(playerInventory.contains(Material.WHEAT_SEEDS)).thenReturn(true);
         when(playerInventory.getStorageContents()).thenAnswer(invocation -> storageContents.get());
         doAnswer(invocation -> {
-            final ItemStack[] updatedStorage = invocation.getArgument(0);
-            storageContents.set(updatedStorage);
+            storageContents.get()[invocation.<Integer>getArgument(0)] =
+                    invocation.getArgument(1);
             return null;
-        }).when(playerInventory).setStorageContents(any(ItemStack[].class));
+        }).when(playerInventory).setItem(anyInt(), any());
         when(playerInventory.getItemInOffHand()).thenReturn(new ItemStack(Material.AIR));
 
         when(blockState.getType()).thenReturn(Material.WHEAT);
@@ -124,10 +125,10 @@ class HerbalismManagerTest extends MMOTestEnvironment {
         when(playerInventory.contains(Material.NETHER_WART)).thenReturn(true);
         when(playerInventory.getStorageContents()).thenAnswer(invocation -> storageContents.get());
         doAnswer(invocation -> {
-            final ItemStack[] updatedStorage = invocation.getArgument(0);
-            storageContents.set(updatedStorage);
+            storageContents.get()[invocation.<Integer>getArgument(0)] =
+                    invocation.getArgument(1);
             return null;
-        }).when(playerInventory).setStorageContents(any(ItemStack[].class));
+        }).when(playerInventory).setItem(anyInt(), any());
         when(playerInventory.getItemInOffHand()).thenReturn(new ItemStack(Material.AIR));
 
         when(blockState.getType()).thenReturn(Material.NETHER_WART);
@@ -170,10 +171,10 @@ class HerbalismManagerTest extends MMOTestEnvironment {
         when(playerInventory.contains(replantMaterial)).thenReturn(true);
         when(playerInventory.getStorageContents()).thenAnswer(invocation -> storageContents.get());
         doAnswer(invocation -> {
-            final ItemStack[] updatedStorage = invocation.getArgument(0);
-            storageContents.set(updatedStorage);
+            storageContents.get()[invocation.<Integer>getArgument(0)] =
+                    invocation.getArgument(1);
             return null;
-        }).when(playerInventory).setStorageContents(any(ItemStack[].class));
+        }).when(playerInventory).setItem(anyInt(), any());
         when(playerInventory.getItemInOffHand()).thenReturn(new ItemStack(Material.AIR));
 
         when(blockState.getType()).thenReturn(cropMaterial);
@@ -211,10 +212,10 @@ class HerbalismManagerTest extends MMOTestEnvironment {
         when(playerInventory.contains(Material.RED_MUSHROOM, 1)).thenReturn(true);
         when(playerInventory.getStorageContents()).thenAnswer(invocation -> storageContents.get());
         doAnswer(invocation -> {
-            final ItemStack[] updatedStorage = invocation.getArgument(0);
-            storageContents.set(updatedStorage);
+            storageContents.get()[invocation.<Integer>getArgument(0)] =
+                    invocation.getArgument(1);
             return null;
-        }).when(playerInventory).setStorageContents(any(ItemStack[].class));
+        }).when(playerInventory).setItem(anyInt(), any());
         when(playerInventory.getItemInOffHand()).thenReturn(new ItemStack(Material.AIR));
         when(blockState.getType()).thenReturn(Material.DIRT);
 

@@ -179,8 +179,9 @@ public final class ItemUtils {
             @NotNull Material material, int amount) {
         final ItemStack[] storageContents = playerInventory.getStorageContents();
         int remainingAmount = amount;
-        boolean updatedStorage = false;
 
+        // Write back only the slots that change. Replacing the whole storage would send every
+        // slot to the client again, once per removal.
         for (int i = 0; i < storageContents.length && remainingAmount > 0; i++) {
             final ItemStack storedItem = storageContents[i];
 
@@ -191,18 +192,13 @@ public final class ItemUtils {
             final int storedAmount = storedItem.getAmount();
 
             if (storedAmount <= remainingAmount) {
-                storageContents[i] = null;
+                playerInventory.setItem(i, null);
                 remainingAmount -= storedAmount;
             } else {
                 storedItem.setAmount(storedAmount - remainingAmount);
+                playerInventory.setItem(i, storedItem);
                 remainingAmount = 0;
             }
-
-            updatedStorage = true;
-        }
-
-        if (updatedStorage) {
-            playerInventory.setStorageContents(storageContents);
         }
 
         return remainingAmount;
