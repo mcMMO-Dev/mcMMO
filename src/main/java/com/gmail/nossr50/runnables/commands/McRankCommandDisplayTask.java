@@ -20,7 +20,7 @@ public class McRankCommandDisplayTask extends CancellableRunnable {
     private final String playerName;
     private final boolean useBoard, useChat;
 
-    McRankCommandDisplayTask(Map<PrimarySkillType, Integer> skills, CommandSender sender,
+    public McRankCommandDisplayTask(Map<PrimarySkillType, Integer> skills, CommandSender sender,
             String playerName,
             boolean useBoard, boolean useChat) {
         this.skills = skills;
@@ -39,7 +39,10 @@ public class McRankCommandDisplayTask extends CancellableRunnable {
         if (useChat) {
             displayChat();
         }
-        ((Player) sender).removeMetadata(MetadataConstants.METADATA_KEY_DATABASE_COMMAND, mcMMO.p);
+        if (sender instanceof Player) {
+            ((Player) sender).removeMetadata(MetadataConstants.METADATA_KEY_DATABASE_COMMAND,
+                    mcMMO.p);
+        }
     }
 
     private void displayChat() {
