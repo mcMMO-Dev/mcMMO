@@ -1,9 +1,11 @@
 package com.gmail.nossr50.commands.player;
 
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.runnables.commands.McRankCommandAsyncTask;
+import com.gmail.nossr50.runnables.commands.McRankCommandDisplayTask;
 import com.gmail.nossr50.util.MetadataConstants;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
@@ -11,8 +13,10 @@ import com.gmail.nossr50.util.player.UserManager;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -48,7 +52,7 @@ public class McRankCommand implements TabExecutor {
                     return true;
                 }
 
-                if (!CommandUtils.hasPlayerDataKey(sender)) {
+                if (sender instanceof Player && !CommandUtils.hasPlayerDataKey(sender)) {
                     return true;
                 }
 
@@ -120,6 +124,15 @@ public class McRankCommand implements TabExecutor {
                 mcMMO.p.getGeneralConfig().getScoreboardsEnabled() && (sender instanceof Player)
                         && (mcMMO.p.getGeneralConfig().getRankUseBoard());
         boolean useChat = !useBoard || mcMMO.p.getGeneralConfig().getRankUseChat();
+
+        if (sender instanceof RemoteConsoleCommandSender) {
+            // RCON collects the response when the command handler returns, so an async lookup
+            // would finish after the response was already sent.
+            final Map<PrimarySkillType, Integer> skills =
+                    mcMMO.getDatabaseManager().readRank(playerName);
+            new McRankCommandDisplayTask(skills, sender, playerName, useBoard, useChat).run();
+            return;
+        }
 
         mcMMO.p.getFoliaLib().getScheduler()
                 .runAsync(new McRankCommandAsyncTask(playerName, sender, useBoard, useChat));

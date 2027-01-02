@@ -22,7 +22,7 @@ public class MctopCommandDisplayTask extends CancellableRunnable {
     private final int page;
     private final boolean useBoard, useChat;
 
-    MctopCommandDisplayTask(List<PlayerStat> userStats, int page, PrimarySkillType skill,
+    public MctopCommandDisplayTask(List<PlayerStat> userStats, int page, PrimarySkillType skill,
             CommandSender sender, boolean useBoard, boolean useChat) {
         this.userStats = userStats;
         this.page = page;
